@@ -19,6 +19,7 @@ module Mailkube
       "email.failed" => EmailFailedEvent,
       "email.opened" => EmailOpenedEvent,
       "email.clicked" => EmailClickedEvent,
+      "email.complained" => EmailComplainedEvent,
       "domain.status" => DomainStatusEvent,
       "webhook.status" => WebhookStatusEvent
     }.freeze

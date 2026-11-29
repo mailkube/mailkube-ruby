@@ -27,6 +27,10 @@ module WebhookFixtures
     "email.failed" => MESSAGE.merge("failed" => { "reason" => "mta_unreachable", "timestamp" => "t" }),
     "email.opened" => MESSAGE.merge("open" => OPEN),
     "email.clicked" => MESSAGE.merge("click" => OPEN.merge("link" => "https://x/y")),
+    "email.complained" => MESSAGE.merge(
+      "complaint" => { "recipient" => "alice@example.com", "timestamp" => "2026-10-15T08:30:00.000Z",
+                       "feedback_type" => "abuse", "provider" => "yahoo.com" }
+    ),
     "domain.status" => { "domain" => "acme.com", "status" => "active", "onboarding_state" => "production",
                          "previous" => { "status" => "on_hold", "onboarding_state" => "setup_in_progress" } },
     "webhook.status" => { "endpoint_url" => "https://x/hook", "is_active" => true, "is_deleted" => false,
@@ -55,7 +59,7 @@ RSpec.describe "the webhook event catalogue" do
       expect(Mailkube::Events::REGISTRY.keys).to contain_exactly(
         "email.sent", "email.delivered", "email.bounced", "email.delivery_delayed",
         "email.suppressed", "email.scheduled", "email.failed", "email.opened",
-        "email.clicked", "domain.status", "webhook.status"
+        "email.clicked", "email.complained", "domain.status", "webhook.status"
       )
     end
 
@@ -104,6 +108,13 @@ RSpec.describe "the webhook event catalogue" do
     it "reads a bounce as a delivery outcome plus a verdict, mirroring the server's inheritance" do
       expect(parse("email.bounced").data.bounce).to have_attributes(recipient: "b@y.com", code: 550,
                                                                     reason: "blocked")
+    end
+
+    it "reads a complaint as the recipient, when the report arrived, its type and the loop's provider" do
+      expect(parse("email.complained").data.complaint).to have_attributes(
+        recipient: "alice@example.com", timestamp: "2026-10-15T08:30:00.000Z",
+        feedback_type: "abuse", provider: "yahoo.com"
+      )
     end
 
     it "reuses the delivery block for a sent event" do

@@ -56,6 +56,12 @@ module Mailkube
       def click = block(ClickContext, "click")
     end
 
+    # The `data` of `email.complained`: the message, plus the spam complaint.
+    class ComplainedData < MessageContext
+      # @return [ComplaintContext] the complaint, with its reporting provider.
+      def complaint = block(ComplaintContext, "complaint")
+    end
+
     # The `data` of `domain.status`: a sending domain's new state, and its previous one.
     #
     # Not a {MessageContext}: a domain lifecycle event is about the domain, not about a message.

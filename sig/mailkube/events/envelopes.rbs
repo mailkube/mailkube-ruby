@@ -45,6 +45,10 @@ module Mailkube
       def data: () -> ClickedData
     end
 
+    class EmailComplainedEvent < Event
+      def data: () -> ComplainedData
+    end
+
     class DomainStatusEvent < Event
       def data: () -> DomainStatusData
     end

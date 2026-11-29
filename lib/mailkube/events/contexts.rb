@@ -4,7 +4,7 @@ module Mailkube
   module Events
     # The message an event is about: the fields every `email.*` event carries.
     #
-    # The shared base of all nine `email.*` payloads, mirroring the server, where one serializer
+    # The shared base of all ten `email.*` payloads, mirroring the server, where one serializer
     # supplies this block to every message event.
     #
     # Every field except the id and timestamp is nullable: they are denormalized from the send
@@ -92,6 +92,21 @@ module Mailkube
       def recipients = self["recipients"]
       # @return [String] when the suppression was applied.
       def timestamp = self["timestamp"]
+    end
+
+    # The spam complaint behind `email.complained`.
+    #
+    # `feedback_type` and `provider` are server-controlled strings, never enums: a feedback type
+    # added later must not become a parse error on an already-released client.
+    class ComplaintContext < Node
+      # @return [String] the lowercased address that complained, now suppressed.
+      def recipient = self["recipient"]
+      # @return [String] when the provider's report arrived.
+      def timestamp = self["timestamp"]
+      # @return [String] the kind of report, `abuse` today.
+      def feedback_type = self["feedback_type"]
+      # @return [String] the domain of the feedback loop that sent the report, e.g. `yahoo.com`.
+      def provider = self["provider"]
     end
 
     # When a scheduled send is due (`email.scheduled`).

@@ -36,6 +36,10 @@ module Mailkube
       def click: () -> ClickContext
     end
 
+    class ComplainedData < MessageContext
+      def complaint: () -> ComplaintContext
+    end
+
     class DomainStatusData < Node
       def domain: () -> String
       def status: () -> String
