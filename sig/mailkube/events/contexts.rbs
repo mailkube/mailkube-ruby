@@ -37,6 +37,13 @@ module Mailkube
       def timestamp: () -> String
     end
 
+    class ComplaintContext < Node
+      def recipient: () -> String
+      def timestamp: () -> String
+      def feedback_type: () -> String
+      def provider: () -> String
+    end
+
     class ScheduledContext < Node
       def scheduled_at: () -> String
       def batch_id: () -> String?

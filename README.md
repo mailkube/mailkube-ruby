@@ -259,6 +259,7 @@ implement it.
 | `email.failed` | `EmailFailedEvent` | `data.failed` |
 | `email.opened` | `EmailOpenedEvent` | `data.open` |
 | `email.clicked` | `EmailClickedEvent` | `data.click` |
+| `email.complained` | `EmailComplainedEvent` | `data.complaint` |
 | `domain.status` | `DomainStatusEvent` | `data.previous` |
 | `webhook.status` | `WebhookStatusEvent` | `data.previous` |
 

@@ -71,6 +71,12 @@ module Mailkube
       def data = block(ClickedData, "data")
     end
 
+    # A recipient's mailbox provider reported the message as spam; the recipient is now suppressed.
+    class EmailComplainedEvent < Event
+      # @return [ComplainedData] the event payload.
+      def data = block(ComplainedData, "data")
+    end
+
     # A sending domain's status or onboarding state changed.
     class DomainStatusEvent < Event
       # @return [DomainStatusData] the event payload.
