@@ -2,6 +2,7 @@
 
 require_relative "mailkube/version"
 require_relative "mailkube/errors"
+require_relative "mailkube/header_value"
 require_relative "mailkube/logging"
 require_relative "mailkube/types"
 require_relative "mailkube/types/scheduled_emails"

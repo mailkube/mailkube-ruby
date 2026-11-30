@@ -31,19 +31,17 @@ module Mailkube
     # @param base_url [String, nil] the API base URL; falls back to `MAILKUBE_BASE_URL`.
     # @param timeout [Integer, Float] the per-request timeout in seconds.
     # @param user_agent_suffix [String, nil] a `name/version` token identifying software that
-    #   wraps this SDK, appended after this SDK's own token.
+    #   wraps this SDK, appended after this SDK's own token. A value containing CR, LF or any
+    #   non-ASCII character is ignored.
     # @raise [ConfigurationError] when no API key is available.
+    # @raise [Error] when the API key contains a non-ASCII character, CR or LF, so it cannot be sent
+    #   as a header. The message names `api_key`, or `MAILKUBE_API_KEY` when the key came from the
+    #   environment, and never the key.
     def initialize(api_key: nil, base_url: nil, timeout: DEFAULT_TIMEOUT, user_agent_suffix: nil)
-      key = api_key || ENV.fetch(ENV_API_KEY, nil)
-      raise ConfigurationError, "no API key provided: pass api_key: or set #{ENV_API_KEY}" if key.nil? || key.empty?
-
-      @api_key = key
+      @api_key = resolve_api_key(api_key)
       @base_url = base_url || ENV.fetch(ENV_BASE_URL, nil) || Mailkube::DEFAULT_BASE_URL
       @timeout = timeout
-      suffix = user_agent_suffix.to_s.strip
-      # Dropped rather than sanitized: a header value that could split the request is not one this
-      # gem will send, and silently repairing it hides the caller's bug.
-      @user_agent_suffix = suffix.match?(/[\r\n]/) ? "" : suffix
+      @user_agent_suffix = sendable_suffix(user_agent_suffix)
       freeze
     end
 
@@ -101,6 +99,40 @@ module Mailkube
       resolved.to_s
     rescue URI::InvalidURIError, URI::InvalidComponentError => e
       raise ConfigurationError, "invalid URL #{path.inspect}: #{e.message}"
+    end
+
+    private
+
+    # The key from the argument, else the environment, checked as a header value.
+    #
+    # @param argument [String, nil] the `api_key:` argument.
+    # @return [String] the key.
+    # @raise [ConfigurationError] when no key is available.
+    # @raise [Error] when the key cannot be sent as a header.
+    def resolve_api_key(argument)
+      key = argument || ENV.fetch(ENV_API_KEY, nil)
+      raise ConfigurationError, "no API key provided: pass api_key: or set #{ENV_API_KEY}" if key.nil? || key.empty?
+
+      HeaderValue.check!(argument.nil? ? ENV_API_KEY : "api_key", key)
+    end
+
+    # The suffix to append, or an empty string when there is none or it cannot be sent.
+    #
+    # Trimmed first, then tested, as every mailkube SDK does, so surrounding whitespace including
+    # a trailing newline is removed rather than refused. A non-ASCII value is dropped before
+    # `strip` sees it, because `strip` raises on an invalid UTF-8 byte. A refused suffix is
+    # dropped rather than sanitized: a value that could split the request or that the HTTP
+    # library cannot encode is not one this gem will send, and repairing it would hide the
+    # caller's bug.
+    #
+    # @param suffix [String, nil] the `user_agent_suffix:` argument.
+    # @return [String] the trimmed suffix, or an empty string.
+    def sendable_suffix(suffix)
+      raw = suffix.to_s
+      return "" unless raw.ascii_only?
+
+      trimmed = raw.strip
+      HeaderValue.sendable?(trimmed) ? trimmed : ""
     end
   end
 end

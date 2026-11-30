@@ -40,10 +40,13 @@ module Mailkube
       # @param template_version [String, nil] a template version number, or "latest".
       # @param variables [Hash, nil] values for the template's placeholders.
       # @param topic [String, nil] the mailing-list topic slug this send is attributed to.
-      # @param idempotency_key [String, nil] sent as the `Idempotency-Key` header.
+      # @param idempotency_key [String, nil] sent as the `Idempotency-Key` header; it must be ASCII
+      #   and hold no CR or LF.
       # @param scheduled_at [Time, String, nil] schedules the send instead of sending now.
       # @param batch_id [String, nil] groups several scheduled sends.
       # @return [Email] the accepted-send result.
+      # @raise [Error] before any request, when `idempotency_key` contains a non-ASCII character, CR or
+      #   LF. The message names the parameter and never its value.
       # @raise [APIError] on any non-2xx response.
       # @raise [ConnectionError] on a transport failure or timeout.
       def send(from:, to:, subject:, html: nil, text: nil, cc: nil, bcc: nil, reply_to: nil, headers: nil,
@@ -75,7 +78,7 @@ module Mailkube
       #
       # @param key [String, nil] the caller's idempotency key.
       # @return [Hash{String => String}] the per-request headers.
-      def idempotency(key) = key.nil? ? {} : { "Idempotency-Key" => key }
+      def idempotency(key) = key.nil? ? {} : { "Idempotency-Key" => HeaderValue.check!("idempotency_key", key) }
     end
   end
 end

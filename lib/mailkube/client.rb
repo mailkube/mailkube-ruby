@@ -39,8 +39,11 @@ module Mailkube
     #   `timeout` is the adapter's business rather than this client's.
     # @param user_agent_suffix [String, nil] a `name/version` token identifying software that
     #   wraps this SDK — a CLI, an internal service, a framework integration — appended after
-    #   this SDK's own token so both are visible. A value containing CR or LF is ignored.
+    #   this SDK's own token so both are visible. A value containing CR, LF or any non-ASCII
+    #   character is ignored.
     # @raise [ConfigurationError] when no API key is available.
+    # @raise [Error] when the API key contains a non-ASCII character, CR or LF, so it cannot be sent
+    #   as a header. The message names the parameter and never the key.
     def initialize(api_key: nil, base_url: nil, timeout: Config::DEFAULT_TIMEOUT, http: nil,
                    user_agent_suffix: nil)
       config = Config.new(
