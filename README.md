@@ -53,8 +53,14 @@ Create one client and reuse it.
 If you are building something on top of this gem — a CLI, an internal service, a framework
 integration — set `user_agent_suffix:` to your own `name/version`. It is appended after this SDK's
 own token, so both are visible: `mailkube-ruby/1.1.0 my-cli/1.0.0`. Surrounding whitespace is
-trimmed, and a value containing CR or LF is **ignored rather than sanitized** — a header value that
-could split the request is not one this gem will send, and quietly repairing it would hide the bug.
+trimmed, and a value containing CR, LF or any non-ASCII character is **ignored rather than
+sanitized**: a header value that could split the request, or that the HTTP library cannot encode, is
+not one this gem will send, and quietly repairing it would hide the bug. The User-Agent is then the
+SDK's own token alone.
+
+The API key is sent as a header too, so a key containing CR, LF or a non-ASCII character raises
+`Mailkube::Error` when the client is built, whether it came from `api_key:` or `MAILKUBE_API_KEY`.
+The message names the parameter and never the key.
 
 Pass your own `http:` adapter — anything responding to
 `#call(method:, url:, headers:, body:)` and returning a `Mailkube::HttpResponse` — to route
@@ -73,6 +79,10 @@ client.emails.send(**params, idempotency_key: "order-1234-shipped")
 ```
 
 Reusing a key with a *different* payload is a `ConflictError`, not a silent overwrite.
+
+The key travels as the `Idempotency-Key` header, so it must be ASCII with no CR or LF. Any other
+value raises `Mailkube::Error` before a request is made, naming `idempotency_key` and never its
+value.
 
 ### Attachments and tags
 

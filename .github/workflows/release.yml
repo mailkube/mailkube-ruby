@@ -73,11 +73,17 @@ jobs:
       # and the tag plus GitHub Release come from semantic-release itself. Publishing from
       # `publishCmd` rather than a following workflow step is what keeps a non-releasing push to
       # `main` from trying to push the `0.0.0` placeholder. See .rules/RELEASE.md.
+      # The major is pinned on purpose, as in mailkube-go. Unpinned, npx resolves the newest release
+      # at run time, and a new major can change the config schema or the Node floor and break a
+      # release with no change in this repository. 24 is what the last release ran:
+      # 25 and later need a newer Node than the one set up above. The exec plugin is pinned for the
+      # same reason, at the 7 it resolves to today. No manifest lists either dependency, so
+      # Dependabot cannot see them and bumping them is a manual task.
       - name: Release (semantic-release — tag, GitHub Release, gem push)
         run: >-
           npx --yes
-          -p semantic-release
-          -p @semantic-release/exec
+          -p semantic-release@24
+          -p @semantic-release/exec@7
           semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

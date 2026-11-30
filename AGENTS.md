@@ -16,6 +16,7 @@
 | `.rules/SDK_CONTRACT.md` | Adding a resource, verb, response model, paginated listing, or webhook event: the cross-SDK decisions (config, layering, naming, errors, pagination, webhooks) every mailkube SDK implements identically. Shared verbatim across every SDK; changes are made centrally. |
 | `.rules/SDK_DESIGN.md` | The same tasks, for the **Ruby realization**: the layer-to-file map, the adapter injection seam, the sync-only decision, and how Steep and RuboCop are settled. |
 | `.rules/RELEASE.md` | Touching `release.yml`, `.releaserc.json`, `version.rb`, or the RubyGems publish flow. |
+| `.rules/CI_GATES.md` | Adding, removing or weakening a CI job, or when a release fails after the tag was already pushed: why the publish-readiness, dependency-floor, example-compilation and release-permission gates exist. Shared verbatim across every mailkube repo; changes are made centrally. |
 
 ## Key Conventions (always apply)
 

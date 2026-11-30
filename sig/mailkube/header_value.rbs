@@ -1,0 +1,6 @@
+module Mailkube
+  module HeaderValue
+    def self.sendable?: (String) -> bool
+    def self.check!: (String, String) -> String
+  end
+end

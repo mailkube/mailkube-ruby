@@ -11,5 +11,10 @@ module Mailkube
     def default_headers: () -> Hash[String, String]
     def user_agent: () -> String
     def build_url: (String, ?Hash[String, String]) -> String
+
+    private
+
+    def resolve_api_key: (String?) -> String
+    def sendable_suffix: (String?) -> String
   end
 end
